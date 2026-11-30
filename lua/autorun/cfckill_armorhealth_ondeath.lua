@@ -2,6 +2,7 @@
 -- ranged kill: a med vial and a suit battery
 -- melee kill: a health kit and 2 suit batteries
 -- struggling players drop no batteries
+-- only drops what the killer is missing, a full health killer gets no health
 -- drops despawn after a while, but not while someone is near them
 
 if CLIENT then return end
@@ -59,17 +60,22 @@ hook.Add( "PlayerDeath", "CFC_KillArmorHealth_DropLoot", function( victim, _, at
     if attacker == victim then return end
 
     local pos = victim:WorldSpaceCenter()
-    local dropsArmor = not isStruggling( victim )
+    local dropsHealth = attacker:Health() < attacker:GetMaxHealth()
+    local dropsArmor = attacker:Armor() < attacker:GetMaxArmor() and not isStruggling( victim )
     local isMelee = pos:DistToSqr( attacker:WorldSpaceCenter() ) < MELEE_RANGE ^ 2
 
     if isMelee then
-        dropItem( "item_healthkit", pos )
+        if dropsHealth then
+            dropItem( "item_healthkit", pos )
+        end
         if dropsArmor then
             dropItem( "item_battery", pos )
             dropItem( "item_battery", pos )
         end
     else
-        dropItem( "item_healthvial", pos )
+        if dropsHealth then
+            dropItem( "item_healthvial", pos )
+        end
         if dropsArmor then
             dropItem( "item_battery", pos )
         end
